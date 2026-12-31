@@ -1,0 +1,101 @@
+{
+  "files": {
+    "LICENSE": [
+      "1f4ccb31aea5cd9457327d361500fc51221e097a9cfd8e50c5a256b976a780e0"
+    ],
+    "README.md": [
+      "0fb590703b56d8799f43e15bd0ad0f3b2757084283fafcfac3ec4de105ee93b3"
+    ],
+    "capture.gd": [
+      "ac271a0cc4b4c2cfcebbc65ec7a2aaa16ed740d0110be2041c3352c6ae36cdbd"
+    ],
+    "catchlight.gd": [
+      "07c5fd02a5b248c7e4a9bb0c28b9ff2a772472de305a765d24e23898c724ce44"
+    ],
+    "catchlight.gdshader": [
+      "b017b3ac45a8be4a7b2a2ddb0f113f32909dcc6ae7a9170379e3015124e65803"
+    ],
+    "drift.gdshader": [
+      "66220e0dd2d4827797139191f2ae96d6a300cd846cd1cc74e7a2ebceedf72d13"
+    ],
+    "eaves.gd": [
+      "ba46c2e854bfe65a48855fdd19d58250f597b22a2c24873e6e7d847163eadff0"
+    ],
+    "hinge.gd": [
+      "3aa2f9952477b6fc76cf0fce828838fc74e387e6407cf368545d690ab1185bfd"
+    ],
+    "hinge.gdshader": [
+      "fc98eefc055eab73b97706c4c774a2253bc0cebeb75b389d41821b35081319c5"
+    ],
+    "live.gd": [
+      "759dbb047be376f2c1612b1c2737677ae00de37e7a9f883884887d905b2f27e1"
+    ],
+    "live.tscn": [
+      "5c2c5e0cf8d6ce7537d68802ccf5ed745e27cc7120a0cd53b344008d8090ef79"
+    ],
+    "palette.gdshader": [
+      "f82c80b154d4d5c8c16431d2d5b041656ee5067900166c1e9061f8b6558f0ab8"
+    ],
+    "pavement.gd": [
+      "574c6361bf80debdfc116cea9450fd7247898368264a60bafd46548a25ff6397"
+    ],
+    "pavement.gdshader": [
+      "4753448b09363263d35f29f3430a0ed6836b519c29098eadf219651b4c35561e"
+    ],
+    "plugin.cfg": [
+      "f550d7c5cc76a99f8f9184563dca7b68c81a0d0baf1411d9b9fbfde3ac6334bc"
+    ],
+    "plugin.gd": [
+      "05c149bad1f68ee73ca9ff2bb655420175bc276da56da1ac20098a15953c61a0"
+    ],
+    "registration.gd": [
+      "18d220500f2544bd39ff694c264021cb025d4b1d9d89b578cba5a7c0a03a31c2"
+    ],
+    "stage.gd": [
+      "73fc1204746afe36f1435d4a5cb07a93a9c400f6c5b8228a9ac02435114831f8"
+    ],
+    "stage.gdshader": [
+      "77d3407cfff5a01882f0039b47b419ce5ebc7c788b580189ecd4d0752fd3f82c"
+    ],
+    "stage.gdshaderinc": [
+      "93c042b0d48e3e98ae5fce4e98fc5e265b2964fcaabed08fbc5bef924f9ee405"
+    ],
+    "stage_compose.gd": [
+      "0c4a23560231deabec16af2d7add25cc31384d6d04e39085015edb8f1bfded2e"
+    ],
+    "stage_drape.gd": [
+      "4dc6b1e596f2bf9e8f3a116ad2363fb1fac968717976671a4a6868c3f8dfac77"
+    ],
+    "stage_drift.gd": [
+      "45d3a10ba09cea1c82853c96871ea0168c6830ad40964674595859b910df860d"
+    ],
+    "stage_fabric.gd": [
+      "30a74dc14fb537284d671a8f5c992cd68fc37ba712c2088c9c2086fd24f8b779"
+    ],
+    "stage_field.gd": [
+      "bf793d5386e7b1ffc2356ab905bb708b9af317db5510fe091766c00b4c861ce1"
+    ],
+    "stage_journal.gd": [
+      "8d600e4416d3944b0ffb8b70de89395ecf917b41e0ec5fd8384628b11a9fe50c"
+    ],
+    "stage_pose.gd": [
+      "0b4ef3b29be0194d5259f418e76a128af62b64fff6fa25a60e1710454f3cad32"
+    ],
+    "stage_shallows.gd": [
+      "12b3db47e25bd83b18c7f719b5fe619e0e1b7f0574d6007705083bd13218aab6"
+    ],
+    "stage_surface.gd": [
+      "656ed6d716c6968cc58fdccaa8fb014bfd2c38b6a6e541cbd830d0072a6c5d52"
+    ],
+    "stage_transfer.gdshader": [
+      "344324c8990f05bbde5cc41361a8fc122c038d8fd7a1827d0a60884fa3613c7b"
+    ],
+    "stage_weather.gdshaderinc": [
+      "0a85ae6ca7170d0408bc6eda28a749c17ea37658ecc8015ef4c8b63c4467dd42"
+    ],
+    "wick.gdshader": [
+      "5c114b00449c68390d42cf1e8450ff9d15a4e4a46a95d6c2b656134217233240"
+    ]
+  },
+  "version": 1
+}

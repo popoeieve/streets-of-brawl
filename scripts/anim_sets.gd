@@ -66,6 +66,21 @@ const SETS := {
 			"jump": {"alias": "idle"},
 		},
 	},
+	"mitiko": {
+		"cols": 4, "rows": 8,
+		"faces_right": false,
+		"frame": Vector2i(96, 63), "feet": Vector2(48, 62),
+		"anims": {
+			"idle": {"row": 0, "n": 4, "fps": 6.0, "loop": true},
+			"walk": {"row": 1, "n": 4, "fps": 8.0, "loop": true},
+			"attack1": {"row": 2, "n": 3, "fps": 0.0, "loop": false, "impact": 1},
+			"hurt": {"row": 3, "n": 2, "fps": 0.0, "loop": false},
+			"dead": {"row": 4, "n": 2, "fps": 0.0, "loop": false},
+			"attack2": {"row": 5, "n": 3, "fps": 0.0, "loop": false, "impact": 1},
+			"attack3": {"row": 6, "n": 4, "fps": 0.0, "loop": false, "impact": 2},
+			"jump": {"row": 7, "n": 4, "fps": 8.0, "loop": false},
+		},
+	},
 	"brute": {
 		"cols": 4, "rows": 5,
 		"faces_right": false,

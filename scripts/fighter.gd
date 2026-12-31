@@ -48,6 +48,7 @@ var _last_attack_ms := -10000
 var _hit_done := false
 var _kicked: Array = [] ## Rivales ya derribados por la patada voladora actual.
 var _air_attack := false ## Golpe dado en el aire: patada voladora que conserva el impulso del salto.
+var stage_drawn := false ## Lo dibuja el escenario de Wet Pixels: la sombra la proyecta él.
 var _sprite: Sprite2D
 var _fw := 1.0 ## Tamaño de un fotograma en la hoja de sprites.
 var _fh := 1.0
@@ -380,7 +381,8 @@ func die() -> void:
 func _draw() -> void:
 	# Sombra en el suelo (el sprite se dibuja encima, como nodo hijo)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.35))
-	draw_circle(Vector2.ZERO, shadow_radius, Color(0, 0, 0, 0.35))
+	if not stage_drawn:
+		draw_circle(Vector2.ZERO, shadow_radius, Color(0, 0, 0, 0.35))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	if show_health_bar and health < max_health and state != "dead":

@@ -181,6 +181,24 @@ def build_mage(proj, out_png):
         '\t\t},', '\t},'])
 
 
+MITIKO = '''	"mitiko": {
+		"cols": 4, "rows": 8,
+		"faces_right": false,
+		"frame": Vector2i(96, 63), "feet": Vector2(48, 62),
+		"anims": {
+			"idle": {"row": 0, "n": 4, "fps": 6.0, "loop": true},
+			"walk": {"row": 1, "n": 4, "fps": 8.0, "loop": true},
+			"attack1": {"row": 2, "n": 3, "fps": 0.0, "loop": false, "impact": 1},
+			"hurt": {"row": 3, "n": 2, "fps": 0.0, "loop": false},
+			"dead": {"row": 4, "n": 2, "fps": 0.0, "loop": false},
+			"attack2": {"row": 5, "n": 3, "fps": 0.0, "loop": false, "impact": 1},
+			"attack3": {"row": 6, "n": 4, "fps": 0.0, "loop": false, "impact": 2},
+			"jump": {"row": 7, "n": 4, "fps": 8.0, "loop": false},
+		},
+	},
+'''   # luchador: assets/sprites/player_mitiko.png (dibujado aparte)
+
+
 BRUTE = '''	"brute": {
 		"cols": 4, "rows": 5,
 		"faces_right": false,
@@ -214,6 +232,6 @@ if __name__ == '__main__':
     m = build_mage(proj, os.path.join(sp, 'player_mage.png'))
     gd = ('# GENERADO por tools/build_atlas.py: no editar a mano (vuelve a ejecutar el script).\n'
           '# Configuración de las hojas de sprites: una fila por animación.\n'
-          'class_name AnimSets\n\nconst SETS := {\n' + m + '\n' + h + '\n' + g + '\n' + p + '\n' + BRUTE + '}\n')
+          'class_name AnimSets\n\nconst SETS := {\n' + m + '\n' + h + '\n' + g + '\n' + p + '\n' + MITIKO + BRUTE + '}\n')
     open(os.path.join(proj, 'scripts/anim_sets.gd'), 'w', encoding='utf-8').write(gd)
     print('girl', gc, 'x', gr, ' punk', pc, 'x', pr)

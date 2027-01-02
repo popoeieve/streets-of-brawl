@@ -2,7 +2,7 @@ class_name RollingCan
 extends Node2D
 ## Lata tumbada en el suelo (eje horizontal) que el viento empuja a rachas rodando hacia abajo-izquierda (decoración).
 ## Mientras avanza se anima el rodar: la etiqueta da la vuelta al cilindro. Orientación fija.
-## La crea main.gd. Sprites: tools/make_can_roll.py -> assets/sprites/can_roll.png (8 frames de 13x6)
+## La crea main.gd y la dibuja el escenario (background.gd), para que pase por detrás o por delante de cada luchador. Sprites: tools/make_can_roll.py -> assets/sprites/can_roll.png (8 frames de 13x6)
 
 const SHEET := preload("res://assets/sprites/can_roll.png")
 const FRAMES := 8
@@ -21,7 +21,7 @@ func _ready() -> void:
 	_sprite.texture = SHEET
 	_sprite.hframes = FRAMES
 	_sprite.centered = true
-	_sprite.offset = Vector2(0, -3) # tumbada en el suelo: el origen del nodo es el punto de contacto
+	_sprite.visible = false # solo lleva la cuenta del fotograma
 	add_child(_sprite)
 	_new_phase(true)
 
@@ -43,10 +43,4 @@ func _process(delta: float) -> void:
 		position += step
 		_roll += step.length() * FRAMES_PER_PX
 		_sprite.frame = posmod(int(_roll), FRAMES)
-	modulate = Background.night_tint(position.x)
-	queue_redraw()
 
-
-func _draw() -> void:
-	draw_set_transform(Vector2(0, 0), 0.0, Vector2(1.0, 0.3))
-	draw_circle(Vector2(0, 0), 4.5, Color(0, 0, 0, 0.25))

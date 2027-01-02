@@ -14,7 +14,7 @@ u8 = lambda a: (np.clip(a, 0, 1) * 255).round().astype(np.uint8)
 def save(a, name): Image.fromarray(u8(a) if a.dtype != np.uint8 else a).save(os.path.join(OUT, name))
 
 # ---------- la calle sin iluminar, separada en piezas (reutiliza el dibujo de make_rain_night.py) ----------
-argv, sys.argv = sys.argv, ['make_rain_night.py', tempfile.mkdtemp()]
+argv, sys.argv = sys.argv, ['make_rain_night.py', tempfile.mkdtemp(), '--abandonada']
 G = runpy.run_path(os.path.join(ROOT, 'tools', 'make_rain_night.py')); sys.argv = argv
 day = np.array(G['day']).astype(np.float32) / 255; sky, neon, emis = G['sky'], G['neon'], G['emis']
 tubo, luz = neon.max(2) > 0, emis.max(2) > 0
@@ -35,10 +35,19 @@ q.polygon([(1, 6), (12, 6), (9, 16), (4, 16)], fill=(255, 200, 112)); q.rectangl
 q.line([1, 6, 4, 16], fill=INK); q.line([12, 6, 9, 16], fill=INK); q.rectangle([4, 16, 9, 18], fill=INK)
 farola.save(os.path.join(OUT, 'farola.png'))
 
+# trastos de la acera (tools/street_decay.py), llama de los bidones y lata que rueda
+D = sys.modules['street_decay']; G['trastos'].save(os.path.join(OUT, 'trastos.png'))
+D.flames().save(os.path.join(OUT, 'fuego.png')); shutil.copy('assets/sprites/can_roll.png', os.path.join(OUT, 'lata.png'))
+
 # ---------- plan del escenario ----------
 actores = [{'name': 'fachada', 'source': 'fachada.png', 'cell': [W, SY], 'pivot': [W // 2, SY], 'at': [W // 2, SY + 1], 'response': 'fachada_r.png', 'casts': False}]
 for i, lx in enumerate(G['LAMPS']):
     actores.append({'name': f'farola-{i}', 'source': 'farola.png', 'cell': [14, 116], 'pivot': [7, 116], 'at': [lx + 1, 132], 'material': 'metal', 'inks': {'#ffc870': 'light', '#fff4cc': 'light'}})
+actores.append({'name': 'trastos', 'source': 'trastos.png', 'cell': [W, D.TR_H], 'pivot': [W // 2, D.TR_H], 'at': [W // 2, D.TR_Y], 'material': [.15, .06, .6]})
+for i, x in enumerate(D.FIRES):
+    actores.append({'name': f'fuego-{i}', 'source': 'fuego.png', 'cell': [12, 40], 'count': 6, 'pivot': [6, 40], 'ms': 90, 'loop': True,
+                    'at': [x + 6, D.TR_Y + 1], 'material': 'light', 'casts': False})
+actores.append({'name': 'lata', 'source': 'lata.png', 'cell': [13, 6], 'count': 8, 'pivot': [6, 6], 'ms': 100, 'loop': False, 'at': [-340, 170], 'material': [.5, .15, .6]})
 def hoja(nombre, png, cw, ch, px, py, n=1):
     """Un luchador con todas sus poses; el juego elige la pose por numero de fotograma (100 ms cada una)."""
     im = Image.open(f'assets/sprites/{png}').convert('RGBA'); im.save(os.path.join(OUT, png))

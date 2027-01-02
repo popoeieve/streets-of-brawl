@@ -2,7 +2,7 @@ class_name Background
 extends Node2D
 ## La calle y los luchadores los dibuja Wet Pixels en 3D, detrás de la capa 2D del juego (requiere Godot 4.8).
 ## El escenario se genera con tools/make_wet_stage.py.
-## Este nodo copia en cada fotograma la cámara, los luchadores y las 8 luces más cercanas al escenario.
+## Este nodo copia en cada fotograma la cámara, los luchadores, la lata y las 8 luces más cercanas al escenario.
 
 const STAGE := preload("res://wet_pixels/stages/calle/stage.tscn")
 const HALO := preload("res://wet_pixels/halo.png")
@@ -14,7 +14,8 @@ const LIGHTS := [
 	[821, 134, 104, "ffa552", 2.1, 175, 0.5], [1021, 134, 104, "ffa552", 2.1, 175, 0.5], [1241, 134, 104, "ffa552", 2.1, 175, 0.5],
 	[126, 128, 60, "4fd8ff", 1.7, 95, 0.0], [207, 128, 62, "33ff70", 1.2, 80, 0.0], [401, 128, 60, "ff48b0", 1.6, 90, 0.0],
 	[570, 128, 48, "ff3038", 2.0, 110, 0.0], [679, 128, 40, "26e0ff", 1.7, 95, 0.0], [863, 128, 68, "ff48c8", 1.6, 100, 0.0],
-	[1011, 128, 56, "ffb040", 1.4, 85, 0.0], [1214, 128, 40, "ff4870", 1.8, 100, 0.0]]
+	[1011, 128, 56, "ffb040", 1.4, 85, 0.0], [1214, 128, 40, "ff4870", 1.8, 100, 0.0],
+	[258, 139, 26, "ff7a2c", 1.9, 80, 0.0, true], [712, 139, 26, "ff7a2c", 1.9, 80, 0.0, true], [1134, 139, 26, "ff7a2c", 1.9, 80, 0.0, true]] # fogatas: tiemblan
 
 var stage: Node3D
 var _used := {} ## id del luchador -> nombre de su figura
@@ -43,12 +44,19 @@ func _process(_delta: float) -> void:
 	_camera.position.x = cx
 	_lights(cx)
 	var alive := {}
+	var can_seen := false
 	# por hijos y no por grupos: al morir, un luchador sale de su grupo pero sigue en el suelo
 	for n in (get_parent().actors as Node2D).get_children():
+		if n is RollingCan and not n.is_queued_for_deletion():
+			can_seen = true
+			stage.pose_actor("lata", n._sprite.frame * 100)
+			stage.place_actor("lata", Vector2i(n.position.round()))
 		var f := n as Fighter
 		if f and f._sprite and not f.is_queued_for_deletion():
 			alive[f.get_instance_id()] = true
 			_mirror(f)
+	if not can_seen:
+		stage.place_actor("lata", PARKED)
 	for id in _used.keys():
 		if not alive.has(id):
 			stage.place_actor(_used[id], PARKED, 0)
@@ -95,7 +103,11 @@ func _lights(cx: int) -> void:
 		if i < near.size():
 			var l: Array = near[i][1]
 			stage.move_light(slot, Vector2(l[0], l[1]), l[2])
-			stage.set_light(slot, Color(l[3]), l[4] * near[i][0], l[5], l[6])
+			var flicker := 1.0
+			if l.size() > 7:
+				var t := Time.get_ticks_msec() * 0.001 + float(l[0])
+				flicker = 0.85 + 0.1 * sin(t * 11.0) + 0.08 * sin(t * 23.7)
+			stage.set_light(slot, Color(l[3]), l[4] * near[i][0] * flicker, l[5], l[6])
 		else:
 			stage.set_light(slot, Color.WHITE, 0.0, 1.0, 0.0)
 

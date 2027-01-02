@@ -28,6 +28,11 @@ day = got['img'].convert('RGB'); d = ImageDraw.Draw(day)
 arr = np.array(day); sky = np.zeros((H, W), bool)
 for c in list(got['sky']) + [(0xa6, 0xbe, 0xd2), (0x93, 0xac, 0xc4)]: sky |= (arr == np.array(c)).all(axis=2)
 sky[SY:] = False
+decay, trastos = None, None                       # --abandonada: fachadas en ruinas (tools/street_decay.py); lo usa make_wet_stage.py
+if '--abandonada' in sys.argv:
+    sys.path.insert(0, HERE); import street_decay
+    decay, trastos = street_decay.apply(day, sky); d = ImageDraw.Draw(day); nueva = np.array(day)
+    sky &= (nueva == arr).all(2); arr = nueva      # antenas y hierbajos dejan de ser cielo
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 
 # ---------- letras de neon ----------
@@ -82,6 +87,8 @@ hanging('TAPAS', 1006, 37, AMBER, RED)
 # rotulo de azotea sobre las casas bajas
 for x in range(836, 894, 10): d.line([x, 56, x, 63], fill=(0x18, 0x14, 0x24)); sky[56:63, x:x + 1] = False
 panel(832, 43, 894, 57, (0x1a, 0x10, 0x28)); frame(832, 43, 894, 57, VIOLET); write('FLAMENCO', 836, 47, PINK, 7)
+if decay is not None:                              # letras fundidas: queda el tubo apagado
+    for x0, y0, x1, y1 in ((124, 66, 129, 73), (878, 47, 883, 54), (595, 66, 600, 73), (1009, 58, 1014, 65)): neon[y0:y1, x0:x1] = 0
 
 # ---------- luces ----------
 alb = np.array(day).astype(np.float32) / 255
@@ -98,7 +105,7 @@ for lx in LAMPS:
     pool = np.clip(1 - np.hypot(dx / 74, (YY - 134) / 24), 0, 1) ** 1.3 * (YY >= SY)
     L += (pool * .8)[..., None] * WARM
 glass = (arr == np.array(got['glass'])).all(2) & (YY < SY)
-lab, n = ndimage.label(ndimage.binary_closing(glass, iterations=2)); emis = np.zeros_like(alb)
+lab, n = ndimage.label(ndimage.binary_closing(glass, iterations=2)); emis = np.zeros_like(alb) if decay is None else decay.copy()
 shops = [(292, 316), (331, 353), (367, 390), (1026, 1050), (1063, 1086), (1172, 1236)]
 for i, sl in enumerate(ndimage.find_objects(lab), 1):
     m = (lab[sl] == i) & glass[sl]

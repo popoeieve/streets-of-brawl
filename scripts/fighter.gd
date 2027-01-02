@@ -34,6 +34,8 @@ var health := 100
 var facing := 1
 var z := 0.0
 var vz := 0.0
+var _prep := 0.0 # agachado antes de despegar
+var _land := 0.0 # agachado al caer de un salto
 var knock := 0.0
 var state := "idle" # idle, walk, jump, attack, hurt, down (derribado), dead
 var state_time := 0.0
@@ -96,6 +98,8 @@ func _special_process(_delta: float) -> void:
 
 func set_state(new_state: String) -> void:
 	if state != new_state:
+		_prep = 0.0
+		_land = 0.0
 		state = new_state
 		state_time = 0.0
 
@@ -109,10 +113,19 @@ func _process(delta: float) -> void:
 			var mv := get_move_input()
 			if wants_attack():
 				start_attack()
+			elif _prep > 0.0:
+				_prep -= delta
+				if _prep <= 0.0:
+					vz = JUMP_SPEED
+					z = 0.01
+			elif _land > 0.0:
+				_land -= delta
 			elif wants_jump() and z <= 0.0:
-				vz = JUMP_SPEED
-				z = 0.01
 				set_state("jump")
+				_prep = float(_anim("jump").get("prep", 0.0))
+				if _prep <= 0.0:
+					vz = JUMP_SPEED
+					z = 0.01
 			else:
 				position += mv * Vector2(move_speed, move_speed * 0.6) * delta
 				if z <= 0.0:
@@ -128,6 +141,7 @@ func _process(delta: float) -> void:
 			if _air_attack:
 				if z <= 0.0 and state_time > 0.05:
 					set_state("idle")
+					_land = float(_anim("jump").get("land", 0.0))
 			elif state_time >= _atk_hit_time + 0.2:
 				set_state("jump" if z > 0.0 else "idle")
 		"hurt":
@@ -159,6 +173,7 @@ func _process(delta: float) -> void:
 			vz = 0.0
 			if state == "jump":
 				set_state("idle")
+				_land = float(_anim("jump").get("land", 0.0))
 
 	position.x = clampf(position.x, min_x, max_x)
 	position.y = clampf(position.y, WALK_MIN_Y, WALK_MAX_Y)
@@ -200,6 +215,9 @@ func _update_sprite() -> void:
 			var p := clampf((JUMP_SPEED - vz) / (2.0 * JUMP_SPEED), 0.0, 1.0)
 			var n_j := int(a["n"])
 			frame = n_j - 1 if p >= 0.5 else mini(int(p / 0.5 * (n_j - 1)), n_j - 1)
+			if a.has("air"): # agachado en el suelo y, en el aire, agita los brazos
+				var air: Array = a["air"]
+				frame = 0 if _prep > 0.0 else int(air[int((state_time - float(a["prep"])) * a["fps"]) % air.size()])
 		"attack":
 			var atk_name := "attack%d" % clampi(combo, 1, 3)
 			if _air_attack:
@@ -223,6 +241,9 @@ func _update_sprite() -> void:
 				var t := (state_time - _atk_hit_time - 0.1) / 0.1
 				k = maxf(1.0 - t * 0.7, 0.0)
 				frame = mini(impact + 1 + int(t * rest), n - 1) if rest > 0 else impact
+			if _air_attack and a.has("air"): # agita los brazos sin soltar la postura
+				var mov: Array = a["air"]
+				frame = int(mov[int(state_time * a["fps"]) % mov.size()])
 		"hurt":
 			a = _anim("hurt")
 			frame = mini(int(state_time / 0.4 * int(a["n"])), int(a["n"]) - 1)
@@ -232,9 +253,19 @@ func _update_sprite() -> void:
 		"dead", "down":
 			a = _anim("dead")
 			frame = mini(int(state_time / 0.15), int(a["n"]) - 1)
+			if a.get("lie", false) and z > 0.0: # el último dibujo (tumbado) solo al tocar el suelo
+				frame = mini(frame, int(a["n"]) - 2)
 		_:
 			a = _anim("idle")
 			frame = int(anim_time * a["fps"]) % int(a["n"])
+			if _land > 0.0: # al caer repite el agachado
+				a = _anim("jump")
+				frame = 0
+			elif state == "idle" and _cfg["anims"].has("bored"):
+				var gag := _bored_frame(_cfg["anims"]["bored"])
+				if gag >= 0:
+					a = _anim("bored")
+					frame = gag
 	var fi := int(a["row"]) * int(_cfg["cols"]) + int(a.get("start", 0)) + frame
 	var ncols := int(_cfg["cols"])
 	_sprite.region_rect = Rect2(float(fi % ncols) * _fw, float(floori(float(fi) / float(ncols))) * _fh, _fw, _fh)
@@ -266,6 +297,22 @@ func _update_sprite() -> void:
 		var shake_dir := 1.0 if int(state_time * 40.0) % 2 == 0 else -1.0
 		_sprite.position.x += shake_dir * amp
 		_sprite.position.y += (-0.5 if shake_dir > 0.0 else 0.5) * amp
+
+
+## Dibujo del gag de espera que toca según el tiempo quieto, o -1 si toca el reposo normal. Se repite.
+func _bored_frame(b: Dictionary) -> int:
+	var total := 0.0
+	for s in b["seq"]:
+		total += (s[1] - s[0] + 1) * s[2]
+	var t := fmod(state_time, float(b["after"]) + total) - float(b["after"])
+	if t < 0.0:
+		return -1
+	for s in b["seq"]:
+		var tramo: float = (s[1] - s[0] + 1) * s[2]
+		if t < tramo:
+			return mini(s[0] + int(t / s[2]), s[1])
+		t -= tramo
+	return -1
 
 
 func start_attack() -> void:
@@ -305,10 +352,13 @@ func do_hit() -> void:
 ## Patada voladora: mientras la pierna está extendida, cualquier rival que toque al luchador
 ## cae al suelo; si el daño le deja sin vida, muere.
 func _flying_kick_sweep() -> void:
+	var reach := hit_reach
+	if _cfg["anims"].has("dive_kick"):
+		reach = float(_cfg["anims"]["dive_kick"].get("reach", hit_reach))
 	# La patada voladora también desvía las dagas del boss (suenan metálicas y caen al suelo).
 	for pr in get_tree().get_nodes_in_group("boss_projectiles"):
 		var d: float = (pr.position.x - position.x) * facing
-		if d > -16.0 and d < hit_reach and absf(pr.position.y - position.y) < hit_depth \
+		if d > -16.0 and d < reach and absf(pr.position.y - position.y) < hit_depth \
 				and absf(pr.z - (z + 14.0)) < 28.0:
 			pr.deflect(float(facing))
 	for t in get_targets():
@@ -316,7 +366,7 @@ func _flying_kick_sweep() -> void:
 		if target == null or target in _kicked or target.state == "dead" or target.state == "down":
 			continue
 		var dx := (target.position.x - position.x) * facing
-		if dx > -16.0 - target.body_radius and dx < hit_reach + target.body_radius \
+		if dx > -16.0 - target.body_radius and dx < reach + target.body_radius \
 				and absf(target.position.y - position.y) < hit_depth \
 				and absf(target.z - z) < 50.0:
 			_kicked.append(target)

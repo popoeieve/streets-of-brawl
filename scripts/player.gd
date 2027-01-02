@@ -50,6 +50,8 @@ func _process(delta: float) -> void:
 ## Especial: onda de choque a tu alrededor. Derriba a los enemigos y hace daño al jefe.
 func _use_special() -> void:
 	specials -= 1
+	if state == "idle":
+		state_time = 0.0 # corta el gag de espera
 	specials_used += 1
 	specials_changed.emit(specials, specials_used)
 	Sfx.play("thunder", -2.0, 1.2, 0.02)

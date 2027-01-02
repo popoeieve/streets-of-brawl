@@ -4,7 +4,7 @@ extends CanvasLayer
 ## hueco del jugador 2 (derecha, con el retrato a la derecha de su barra), especiales y tiempo de misión al centro
 ## y barra del jefe debajo. No hay cuenta atrás: el tiempo solo cuenta lo que llevas en la misión.
 
-const FACE_P1 := preload("res://assets/ui/hud_face_p1.png")
+const FACES_P1 := preload("res://assets/ui/hud_faces_p1.png") ## Tres caras de 32×32: bien, tocado y malherido.
 const PANEL_H := 40.0
 const BAR_W := 72.0
 const BOSS_W := 184.0
@@ -89,13 +89,20 @@ func _bar(c: Node2D, x: float, y: float, w: float, frac: float, col: Color) -> v
 		c.draw_rect(Rect2(x, y + 4, fw, 2), col.darkened(0.35))
 
 
+## Cara del jugador según la vida: más del 66 % bien, menos del 33 % malherido y el resto tocado.
+func _face_index() -> int:
+	if _hp > 0.66:
+		return 0
+	return 2 if _hp < 0.33 else 1
+
+
 func _paint(c: Node2D) -> void:
 	c.draw_rect(Rect2(0, 0, 320, PANEL_H), NAVY)
 	c.draw_rect(Rect2(1, 1, 318, PANEL_H - 2), YELLOW, false, 2.0)
 	c.draw_rect(Rect2(3, 3, 314, PANEL_H - 6), YELLOW_D, false, 1.0)
 	# retrato del jugador 1 (izquierda de su barra)
 	c.draw_rect(Rect2(4, 4, 32, 32), Color.BLACK)
-	c.draw_texture_rect(FACE_P1, Rect2(4, 4, 32, 32), false)
+	c.draw_texture_rect_region(FACES_P1, Rect2(4, 4, 32, 32), Rect2(_face_index() * 32, 0, 32, 32))
 	c.draw_rect(Rect2(4, 4, 32, 32), YELLOW_D, false, 1.0)
 	# retrato del jugador 2 (derecha de su barra): vacío, no hay segundo jugador
 	c.draw_rect(Rect2(284, 4, 32, 32), Color("12122a"))

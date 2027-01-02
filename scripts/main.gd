@@ -202,7 +202,7 @@ func _on_player_died(_f: Fighter) -> void:
 ## Cada cierto tiempo aparece una lata tumbada que el viento empuja a rachas hacia abajo hasta salir de la pantalla.
 func _update_can(delta: float) -> void:
 	if is_instance_valid(rolling_can):
-		if rolling_can.position.y > 240.0 or rolling_can.position.x < camera.position.x - VIEW_W / 2.0 - 30.0:
+		if rolling_can.position.y > 234.0 or rolling_can.position.x < camera.position.x - VIEW_W / 2.0 - 30.0:
 			rolling_can.queue_free()
 		return
 	can_timer -= delta
@@ -211,7 +211,7 @@ func _update_can(delta: float) -> void:
 	can_timer = randf_range(8.0, 16.0)
 	var c := RollingCan.new()
 	# Se crea fuera de la pantalla (borde derecho) para que entre rodando, nunca aparezca de la nada.
-	c.position = Vector2(camera.position.x + VIEW_W / 2.0 + 14.0, randf_range(132.0, 170.0))
+	c.position = Vector2(camera.position.x + VIEW_W / 2.0 + 14.0, randf_range(142.0, 172.0))
 	var sp := randf_range(10.0, 12.0)
 	c.velocity = Vector2(-sp, sp) # rueda a 45º respecto de la horizontal, hacia abajo-izquierda
 	actors.add_child(c)
